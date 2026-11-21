@@ -1,9 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, vi, it } from "vitest";
 import {
   addEntry,
   countUnread,
   createEntry,
   findEntry,
+  loadReadingList,
   removeEntry,
   summarizeList,
   toggleRead,
@@ -204,5 +205,47 @@ describe("summarizeList", () => {
     const result = summarizeList(list);
 
     expect(result).toMatchSnapshot();
+  });
+});
+
+describe("loadReadingList", () => {
+  const articles = [
+    { id: 1, title: "Анна Каренина" },
+    { id: 2, title: "Филипок" },
+  ];
+
+  it("converts articles from the API into unread entries", async () => {
+    const api = { fetchArticles: vi.fn().mockResolvedValue(articles) };
+    const result = await loadReadingList(api);
+
+    expect(result).toEqual([
+      { articleId: 1, title: "Анна Каренина", read: false },
+      { articleId: 2, title: "Филипок", read: false },
+    ]);
+  });
+
+  it("calls fetchArticles exactly once", async () => {
+    const api = { fetchArticles: vi.fn().mockResolvedValue(articles) };
+    await loadReadingList(api);
+
+    expect(api.fetchArticles).toHaveBeenCalledTimes(1);
+  });
+
+  it("passes a network error through", async () => {
+    const api = {
+      fetchArticles: vi.fn().mockRejectedValue(new Error("Ошибка сети")),
+    };
+
+    await expect(loadReadingList(api)).rejects.toThrow("Ошибка сети");
+  });
+
+  it("rejects an invalid article from the API", async () => {
+    const api = {
+      fetchArticles: vi.fn().mockResolvedValue([{ id: 1, title: "" }]),
+    };
+
+    await expect(loadReadingList(api)).rejects.toThrow(
+      "Статья должна иметь заголовок",
+    );
   });
 });

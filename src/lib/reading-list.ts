@@ -4,6 +4,10 @@ import type {
   ReadingListSummary,
 } from "@/types/reading-list";
 
+type ArticlesApi = {
+  fetchArticles(): Promise<ArticleRef[]>;
+};
+
 export function createEntry(article: ArticleRef): ReadingEntry {
   if (article.title.trim() === "")
     throw new Error("Статья должна иметь заголовок");
@@ -56,4 +60,12 @@ export function summarizeList(list: ReadingEntry[]): ReadingListSummary {
     read: list.length - unread,
     titles: list.map((entry) => entry.title),
   };
+}
+
+export async function loadReadingList(
+  api: ArticlesApi,
+): Promise<ReadingEntry[]> {
+  const articles = await api.fetchArticles();
+
+  return articles.map((article) => createEntry(article));
 }
