@@ -1,0 +1,16 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`summarizeList > matches the snapshot of the summary 1`] = `
+{
+  "read": 3,
+  "titles": [
+    "Ромео и Джульетта",
+    "Война и мир",
+    "Братья Карамазовы",
+    "Преступление и наказание",
+    "Тарас Бульба",
+  ],
+  "total": 5,
+  "unread": 2,
+}
+`;

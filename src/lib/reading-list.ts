@@ -1,4 +1,8 @@
-import type { ArticleRef, ReadingEntry } from "@/types/reading-list";
+import type {
+  ArticleRef,
+  ReadingEntry,
+  ReadingListSummary,
+} from "@/types/reading-list";
 
 export function createEntry(article: ArticleRef): ReadingEntry {
   if (article.title.trim() === "")
@@ -42,4 +46,14 @@ export function findEntry(
 
 export function countUnread(list: ReadingEntry[]): number {
   return list.filter((entry) => !entry.read).length;
+}
+
+export function summarizeList(list: ReadingEntry[]): ReadingListSummary {
+  const unread = countUnread(list);
+  return {
+    total: list.length,
+    unread,
+    read: list.length - unread,
+    titles: list.map((entry) => entry.title),
+  };
 }

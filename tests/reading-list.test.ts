@@ -5,6 +5,7 @@ import {
   createEntry,
   findEntry,
   removeEntry,
+  summarizeList,
   toggleRead,
 } from "@/lib/reading-list";
 
@@ -126,7 +127,7 @@ describe("removeEntry", () => {
     ]);
   });
 
-  it("keps the list as is when articleId is not in it", () => {
+  it("keeps the list as is when articleId is not in it", () => {
     const result = removeEntry(list, 35);
 
     expect(result).toEqual(list);
@@ -167,5 +168,41 @@ describe("countUnread", () => {
     const result = countUnread([]);
 
     expect(result).toBe(0);
+  });
+});
+
+describe("summarizeList", () => {
+  it("summarizes the list", () => {
+    const result = summarizeList(list);
+
+    expect(result).toEqual({
+      total: 5,
+      unread: 2,
+      read: 3,
+      titles: [
+        "Ромео и Джульетта",
+        "Война и мир",
+        "Братья Карамазовы",
+        "Преступление и наказание",
+        "Тарас Бульба",
+      ],
+    });
+  });
+
+  it("returns an empty summary for an empty list", () => {
+    const result = summarizeList([]);
+
+    expect(result).toEqual({
+      total: 0,
+      unread: 0,
+      read: 0,
+      titles: [],
+    });
+  });
+
+  it("matches the snapshot of the summary", () => {
+    const result = summarizeList(list);
+
+    expect(result).toMatchSnapshot();
   });
 });

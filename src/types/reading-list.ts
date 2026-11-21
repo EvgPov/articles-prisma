@@ -7,3 +7,10 @@ export type ReadingEntry = {
   title: string;
   read: boolean;
 };
+
+export type ReadingListSummary = {
+  total: number;
+  unread: number;
+  read: number;
+  titles: string[];
+};
