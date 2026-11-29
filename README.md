@@ -96,10 +96,52 @@ npm run lint        # Biome: линтер, форматирование, пор�
 npm run format      # исправить то, что Biome умеет исправлять сам
 npm run typecheck   # next typegen + tsc --noEmit
 npm test            # модульные тесты Vitest
+npm run test:coverage  # тесты + покрытие модуля «Прочитать позже», порог 90%
 npm run build       # сборка; база не нужна
 ```
 
 Те же проверки выполняет CI.
+
+## Тесты
+
+Модуль «Прочитать позже» (`src/lib/reading-list.ts`) написан по TDD: сначала
+красный тест, потом минимальный код, потом рефакторинг. Тесты —
+`tests/reading-list.test.ts`, типы — `src/types/reading-list.ts`.
+
+| Функция                                         | Что делает                                                                               |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `createEntry(article)`                          | запись `{ articleId, title, read: false }`; пустое название или id не целое > 0 → ошибка |
+| `toggleRead(entry)`                             | копия записи с перевёрнутым `read`                                                       |
+| `addEntry(list, article)`                       | новый массив с записью; статья, которая уже есть, не добавляется                         |
+| `removeEntry(list, articleId)`                  | новый массив без записи                                                                  |
+| `findEntry(list, articleId)`                    | запись или `undefined`                                                                   |
+| `countUnread(list)`                             | число непрочитанных                                                                      |
+| `summarizeList(list)`                           | `{ total, unread, read, titles }`                                                        |
+| `loadReadingList(api)`                          | асинхронная: статьи из `api.fetchArticles()` → записи; ошибки пробрасывает               |
+| `scheduleAutosave(storage, list, delay = 1000)` | через `delay` мс вызывает `storage.save(list)`, возвращает id таймера                    |
+
+Чистые функции не меняют входные данные — это проверено тестами. Функции
+с зависимостями получают их параметром (`api`, `storage`), поэтому в тестах
+нет ни сети, ни базы, ни настоящего времени.
+
+Какие приёмы где применены:
+
+| Приём                                                                                                                        | Где                                     |
+| ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `toEqual` для объектов и массивов                                                                                            | все функции                             |
+| `toThrow` с обёрткой `() =>`                                                                                                 | `createEntry`                           |
+| параметризация `it.each`                                                                                                     | плохие входы `createEntry`              |
+| иммутабельность: `not.toBe` + сравнение со `structuredClone`                                                                 | `toggleRead`, `addEntry`, `removeEntry` |
+| мок `vi.fn()`, `toHaveBeenCalledTimes`                                                                                       | `loadReadingList`                       |
+| `mockResolvedValue` + `await`, `mockRejectedValue` + `rejects.toThrow`                                                       | `loadReadingList`                       |
+| `vi.useFakeTimers()`, `advanceTimersByTime`, `not.toHaveBeenCalled`, `toHaveBeenCalledWith`, `useRealTimers()` в `afterEach` | `scheduleAutosave`                      |
+| снимок `toMatchSnapshot`                                                                                                     | `summarizeList`                         |
+
+Покрытие считается только для `reading-list.ts`: остальной код `src/lib` работает
+с базой и Next.js, его модульными тестами не покрыть. Порог — 90% по всем четырём
+метрикам (`vitest.config.ts`); ниже порога `npm run test:coverage` и CI падают.
+
+![Таблица покрытия](docs/coverage.png)
 
 ## CI/CD
 
@@ -107,7 +149,7 @@ npm run build       # сборка; база не нужна
 
 | Задача    | Когда                                  | Что делает                                                                      |
 | --------- | -------------------------------------- | ------------------------------------------------------------------------------- |
-| `check`   | каждый push и pull request             | `npm ci`, Biome, TypeScript, Vitest, сборка                                     |
+| `check`   | каждый push и pull request             | `npm ci`, Biome, TypeScript, Vitest с порогом покрытия, сборка                  |
 | `publish` | push в `main`, после зелёного `check`  | образы `:latest` для `linux/amd64` и `linux/arm64`, версия `main-<хэш коммита>` |
 | `release` | push тега `v*`, после зелёного `check` | образы с тегом версии, например `:v1.1.0`                                       |
 
