@@ -14,3 +14,7 @@ export type ReadingListSummary = {
   read: number;
   titles: string[];
 };
+
+export type ReadingListStorage = {
+  save(list: ReadingEntry[]): void;
+};

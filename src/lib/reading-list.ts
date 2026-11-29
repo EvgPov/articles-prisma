@@ -1,6 +1,7 @@
 import type {
   ArticleRef,
   ReadingEntry,
+  ReadingListStorage,
   ReadingListSummary,
 } from "@/types/reading-list";
 
@@ -68,4 +69,12 @@ export async function loadReadingList(
   const articles = await api.fetchArticles();
 
   return articles.map((article) => createEntry(article));
+}
+
+export function scheduleAutosave(
+  storage: ReadingListStorage,
+  list: ReadingEntry[],
+  delay = 1000,
+): ReturnType<typeof setTimeout> {
+  return setTimeout(() => storage.save(list), delay);
 }

@@ -1,4 +1,4 @@
-import { describe, expect, vi, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   addEntry,
   countUnread,
@@ -6,6 +6,7 @@ import {
   findEntry,
   loadReadingList,
   removeEntry,
+  scheduleAutosave,
   summarizeList,
   toggleRead,
 } from "@/lib/reading-list";
@@ -247,5 +248,58 @@ describe("loadReadingList", () => {
     await expect(loadReadingList(api)).rejects.toThrow(
       "Статья должна иметь заголовок",
     );
+  });
+});
+
+describe("scheduleAutosave", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("does not save before the delay", () => {
+    const storage = { save: vi.fn() };
+    scheduleAutosave(storage, list);
+    vi.advanceTimersByTime(999);
+
+    expect(storage.save).not.toHaveBeenCalled();
+  });
+
+  it("saves the list after the delay", () => {
+    const storage = { save: vi.fn() };
+    scheduleAutosave(storage, list);
+    vi.advanceTimersByTime(1000);
+
+    expect(storage.save).toHaveBeenCalledTimes(1);
+    expect(storage.save).toHaveBeenCalledWith(list);
+  });
+
+  it("does not save before a custom delay", () => {
+    const storage = { save: vi.fn() };
+    scheduleAutosave(storage, list, 500);
+    vi.advanceTimersByTime(499);
+
+    expect(storage.save).not.toHaveBeenCalled();
+  });
+
+  it("saves the list after a custom delay", () => {
+    const storage = { save: vi.fn() };
+    scheduleAutosave(storage, list, 500);
+    vi.advanceTimersByTime(500);
+
+    expect(storage.save).toHaveBeenCalledTimes(1);
+    expect(storage.save).toHaveBeenCalledWith(list);
+  });
+
+  it("returns a timer id that cancels the save", () => {
+    const storage = { save: vi.fn() };
+    const id = scheduleAutosave(storage, list);
+    clearTimeout(id);
+
+    vi.advanceTimersByTime(1000);
+
+    expect(storage.save).not.toHaveBeenCalled();
   });
 });
