@@ -4,6 +4,9 @@ import { Suspense } from "react";
 import type { Priority } from "@/generated/prisma/enums";
 import { getReadingList } from "@/lib/reading-list-store";
 import { requireSession } from "@/lib/session";
+import { removeFromReadingListAction, toggleReadAction } from "./actions";
+
+import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "Прочитать позже",
@@ -44,9 +47,9 @@ async function ReadingListSection() {
   }
 
   return (
-    <ul>
+    <ul className={styles.list}>
       {entries.map((entry) => (
-        <li key={entry.id}>
+        <li key={entry.id} className={styles.item}>
           <Link href={`/articles/${entry.article.id}`}>
             {entry.article.title}
           </Link>
@@ -56,6 +59,27 @@ async function ReadingListSection() {
             {entry.read ? "прочитано" : "не прочитано"}
           </p>
           {entry.note && <p>{entry.note}</p>}
+
+          <div className={styles.actions}>
+            <form
+              action={removeFromReadingListAction.bind(null, entry.article.id)}
+            >
+              <button
+                type="submit"
+                className={`${styles.action} ${styles.danger}`}
+              >
+                Убрать
+              </button>
+            </form>
+
+            <form action={toggleReadAction.bind(null, entry.article.id)}>
+              <button type="submit" className={styles.action}>
+                {entry.read
+                  ? "Вернуть в непрочитанные"
+                  : "Отметить прочитанной"}
+              </button>
+            </form>
+          </div>
         </li>
       ))}
     </ul>
