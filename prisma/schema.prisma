@@ -8,17 +8,18 @@ datasource db {
 }
 
 model Article {
-  id       Int       @id
-  title    String
-  body     String
-  tags     String[]  @default([])
-  likes    Int       @default(0)
-  dislikes Int       @default(0)
-  views    Int       @default(0)
-  authorId Int       @map("author_id")
-  summary  String?
-  author   Author    @relation(fields: [authorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  comments Comment[]
+  id          Int                @id
+  title       String
+  body        String
+  tags        String[]           @default([])
+  likes       Int                @default(0)
+  dislikes    Int                @default(0)
+  views       Int                @default(0)
+  authorId    Int                @map("author_id")
+  summary     String?
+  author      Author             @relation(fields: [authorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  comments    Comment[]
+  readingList ReadingListEntry[]
 
   @@index([authorId])
   @@map("articles")
@@ -49,15 +50,16 @@ model Author {
 }
 
 model User {
-  id            String    @id
+  id            String             @id
   name          String
   email         String
-  emailVerified Boolean   @default(false) @map("email_verified")
+  emailVerified Boolean            @default(false) @map("email_verified")
   image         String?
-  createdAt     DateTime  @default(now()) @map("created_at")
-  updatedAt     DateTime  @updatedAt @map("updated_at")
+  createdAt     DateTime           @default(now()) @map("created_at")
+  updatedAt     DateTime           @updatedAt @map("updated_at")
   sessions      Session[]
   accounts      Account[]
+  readingList   ReadingListEntry[]
 
   @@unique([email])
   @@map("users")
@@ -109,4 +111,25 @@ model Verification {
 
   @@index([identifier])
   @@map("verifications")
+}
+
+enum Priority {
+  high
+  normal
+  low
+}
+
+model ReadingListEntry {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  articleId Int      @map("article_id")
+  note      String?
+  priority  Priority @default(normal)
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, articleId])
+  @@map("reading_list_entries")
 }
