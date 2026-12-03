@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import type { Priority } from "@/generated/prisma/enums";
+
+import { priorityLabels } from "@/lib/reading-list-labels";
 import { getReadingList } from "@/lib/reading-list-store";
 import { requireSession } from "@/lib/session";
 import { removeFromReadingListAction, toggleReadAction } from "./actions";
@@ -11,12 +12,6 @@ import styles from "./page.module.css";
 export const metadata: Metadata = {
   title: "Прочитать позже",
   description: "Статьи, отложенные для чтения позже",
-};
-
-const priorityLabels: Record<Priority, string> = {
-  high: "высокий",
-  normal: "обычный",
-  low: "низкий",
 };
 
 export default function ReadingListPage() {
