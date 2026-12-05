@@ -1,18 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-
+import Collapsible from "@/components/Collapsible";
 import { priorityLabels } from "@/lib/reading-list-labels";
 import { getReadingList } from "@/lib/reading-list-store";
 import { requireSession } from "@/lib/session";
 import { removeFromReadingListAction, toggleReadAction } from "./actions";
-
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "Прочитать позже",
   description: "Статьи, отложенные для чтения позже",
 };
+
+function Note({ note }: { note: string | null }) {
+  if (!note) return null;
+
+  if (note.length <= 200) {
+    return <p>{note}</p>;
+  }
+  return <Collapsible preview={`${note.slice(0, 200)}...`}>{note}</Collapsible>;
+}
 
 export default function ReadingListPage() {
   return (
@@ -53,7 +61,7 @@ async function ReadingListSection() {
             {entry.createdAt.toLocaleDateString("ru-RU")} ·{" "}
             {entry.read ? "прочитано" : "не прочитано"}
           </p>
-          {entry.note && <p>{entry.note}</p>}
+          <Note note={entry.note} />
 
           <div className={styles.actions}>
             <form
