@@ -43,3 +43,14 @@ export async function toggleRead(userId: string, articleId: number) {
     data: { read: !entry.read },
   });
 }
+
+export async function isInReadingList(
+  userId: string,
+  articleId: number,
+): Promise<boolean> {
+  const entry = await getPrisma().readingListEntry.findUnique({
+    where: { userId_articleId: { userId, articleId } },
+  });
+
+  return entry !== null;
+}
