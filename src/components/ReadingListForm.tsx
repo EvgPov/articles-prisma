@@ -14,25 +14,22 @@ export default function ReadingListForm({ articleId }: { articleId: number }) {
   );
   return (
     <form action={formAction} className={styles.form}>
-      <label htmlFor="note">
-        Заметка (необязательно)
-        <textarea name="note" defaultValue={state.values.note} id="note" />
-      </label>
+      <label htmlFor="note">Заметка (необязательно)</label>
+      <textarea name="note" defaultValue={state.values.note} id="note" />
       {state.errors.note && <p className={styles.error}>{state.errors.note}</p>}
-      <label htmlFor="priority">
-        Приоритет
-        <select
-          name="priority"
-          defaultValue={state.values.priority}
-          id="priority"
-        >
-          {Object.entries(priorityLabels).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </label>
+      <label htmlFor="priority"> </label>
+      Приоритет
+      <select
+        name="priority"
+        defaultValue={state.values.priority}
+        id="priority"
+      >
+        {Object.entries(priorityLabels).map(([value, label]) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </select>
       {state.errors.priority && (
         <p className={styles.error}>{state.errors.priority}</p>
       )}

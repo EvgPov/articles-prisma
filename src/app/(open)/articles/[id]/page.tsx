@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import ArticleAuthor from "@/components/ArticleAuthor";
 import ArticleComments from "@/components/ArticleComments";
 import BackButton from "@/components/BackButton";
+import ReadingListControl from "@/components/ReadingListControl";
 import { articleExcerpt } from "@/lib/article-mappers";
 import { getArticleById } from "@/lib/articles";
 
@@ -40,6 +41,10 @@ export default async function ArticlePage({
       </Suspense>
 
       <p>{article.body}</p>
+
+      <Suspense fallback={<p className="muted">Проверяем список...</p>}>
+        <ReadingListControl articleId={article.id} />
+      </Suspense>
 
       <Suspense fallback={<p className="muted">Загружаем комментарии...</p>}>
         <ArticleComments postId={article.id} />
