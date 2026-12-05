@@ -2,12 +2,10 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { getAuth } from "@/lib/auth";
 import SignOutButton from "./SignOutButton";
+import { getSession } from "@/lib/session";
 
 export default async function UserMenu() {
-  const requestHeaders = await headers();
-  const session = await getAuth().api.getSession({
-    headers: requestHeaders,
-  });
+  const session = await getSession();
 
   if (!session) {
     return <Link href="/login">Войти</Link>;
