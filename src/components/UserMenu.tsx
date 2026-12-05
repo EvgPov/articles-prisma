@@ -1,8 +1,6 @@
-import { headers } from "next/headers";
 import Link from "next/link";
-import { getAuth } from "@/lib/auth";
-import SignOutButton from "./SignOutButton";
 import { getSession } from "@/lib/session";
+import SignOutButton from "./SignOutButton";
 
 export default async function UserMenu() {
   const session = await getSession();

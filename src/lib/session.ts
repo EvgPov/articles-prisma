@@ -1,8 +1,8 @@
 import "server-only";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { getAuth } from "@/lib/auth";
 import { connection } from "next/server";
+import { getAuth } from "@/lib/auth";
 
 export async function getSession() {
   await connection();
